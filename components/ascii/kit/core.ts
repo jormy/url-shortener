@@ -1085,7 +1085,7 @@ export function piece<O extends Options = Options>(spec: PieceSpec<O>, draw: Dra
         ? draw.setup
         : fail("piece() takes a drawing, (t, s, ctx) => { ... }, or { setup: (options) => drawing }");
   const wipe = spec.clear ?? true;
-  return chained({
+  return chained<Piece<O>>({
     meta,
     default(options?: Partial<O>): Frame {
       const opts = { ...meta.options, ...options } as O;
