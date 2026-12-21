@@ -1,4 +1,8 @@
-// Divider patterns adapted from ascii.rest/dividers (bas3line/ascii, MIT).
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+// Divider patterns adapted from ascii.rest/dividers
 const rep = (unit: string, n: number) =>
   unit.repeat(Math.max(0, Math.ceil(n / unit.length))).slice(0, Math.max(0, n));
 
@@ -23,7 +27,10 @@ const sym = (half: string, mid = "") => half + mid + mirror(half);
 
 const around = (mid: string, fill: string, n: number) => {
   const side = Math.floor((n - [...mid].length) / 2);
-  return sym(rep(fill, side), [...mid].length + 2 * side < n ? fill + mid : mid);
+  return sym(
+    rep(fill, side),
+    [...mid].length + 2 * side < n ? fill + mid : mid,
+  );
 };
 
 const tapered = (n: number) => {
@@ -69,18 +76,55 @@ export interface DividerProps {
 
 export default function Divider({
   variant = "tapered",
-  width = 60,
+  width,
   className = "",
 }: DividerProps) {
-  const W = Math.max(13, Math.floor(width));
+  const ref = useRef<HTMLDivElement>(null);
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const [measured, setMeasured] = useState(60);
+
+  useEffect(() => {
+    if (width !== undefined) return;
+    const el = ref.current;
+    const probe = probeRef.current;
+    if (!el || !probe) return;
+
+    let cancelled = false;
+    const update = () => {
+      if (cancelled) return;
+      const charWidth = probe.getBoundingClientRect().width / 10;
+      if (!charWidth) return;
+      const next = Math.max(13, Math.floor((el.clientWidth - 1) / charWidth));
+      setMeasured((prev) => (prev === next ? prev : next));
+    };
+
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    update();
+    document.fonts?.ready.then(update);
+
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+    };
+  }, [width]);
+
+  const W = Math.max(13, Math.floor(width ?? measured));
   const part = (f: number) => Math.max(5, Math.round(W * f));
   const line = DIVIDERS[variant](W, part);
 
   return (
     <div
+      ref={ref}
       aria-hidden="true"
-      className={`font-mono text-zinc-500 text-center whitespace-nowrap overflow-hidden select-none ${className}`}
+      className={`relative w-full font-mono text-zinc-500 text-center whitespace-nowrap overflow-hidden select-none ${className}`}
     >
+      <span
+        ref={probeRef}
+        className="pointer-events-none invisible absolute whitespace-pre"
+      >
+        0000000000
+      </span>
       {line}
     </div>
   );
