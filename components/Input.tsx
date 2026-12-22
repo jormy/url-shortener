@@ -48,8 +48,24 @@ export default function Input() {
     [cols],
   );
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    try {
+      const response = fetch("/api/shorten", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url }),
+      });
+
+      (await response).json();
+      setUrl("");
+    } catch (error) {
+      console.error("Error shortening URL:", error);
+    } finally {
+    }
     console.log("Submitted URL:", url);
   };
 
