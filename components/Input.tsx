@@ -4,12 +4,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Ascii } from "@/components/ascii/ascii";
 import { panel } from "@/components/ascii/kit";
 
+interface InputProps {
+  handleUrlShortened: () => void;
+}
+
 const DEFAULT_COLS = 55;
 const MIN_COLS = 12;
 const MAX_COLS = 320;
 const buttonFrame = panel(undefined, { style: "double", cols: 6, rows: 4 });
 
-export default function Input() {
+export default function Input({ handleUrlShortened }: InputProps) {
   const [url, setUrl] = useState<string>("");
   const [cols, setCols] = useState(DEFAULT_COLS);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -62,6 +66,7 @@ export default function Input() {
 
       (await response).json();
       setUrl("");
+      handleUrlShortened();
     } catch (error) {
       console.error("Error shortening URL:", error);
     } finally {
