@@ -14,6 +14,7 @@ export default function UrlList() {
   const [urls, setUrls] = useState<Url[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -62,6 +63,26 @@ export default function UrlList() {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    setDeletingId(id);
+    try {
+      const response = await fetch(`/api/urls/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        console.error("Failed to delete URL:", response.status);
+        return;
+      }
+
+      setUrls((prev) => prev.filter((url) => url.id !== id));
+    } catch (error) {
+      console.error("Error deleting URL:", error);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const SKELETON_ROWS = ["░░░░░░░░░░░░░░░░", "░░░░░░░░", "░░░░░░░░░░░░"];
 
   if (isLoading) {
@@ -82,6 +103,8 @@ export default function UrlList() {
                   </span>
                   <span className="text-zinc-600">|</span>
                   <span className="text-zinc-400">░░ visits</span>
+                  <span className="text-zinc-600">|</span>
+                  <span className="text-red-400">delete</span>
                 </div>
               </div>
             </li>
@@ -138,6 +161,16 @@ export default function UrlList() {
                 </button>
                 <span className="text-zinc-600">|</span>
                 <span className="text-zinc-400">{url.visits} visits</span>
+                <span className="text-zinc-600">|</span>
+                <button
+                  onClick={() => handleDelete(url.id)}
+                  disabled={deletingId === url.id}
+                  className={`text-red-400 hover:text-red-300 ${
+                    deletingId === url.id ? "cursor-default" : "cursor-pointer"
+                  }`}
+                >
+                  {deletingId === url.id ? "deleting..." : "delete"}
+                </button>
               </div>
             </div>
           </li>
