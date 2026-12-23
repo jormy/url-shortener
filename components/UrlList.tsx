@@ -88,7 +88,21 @@ export default function UrlList() {
   }
 
   if (urls.length === 0) {
-    return <div className="text-zinc-400">shorten a url to get started!</div>;
+    return (
+      <div className="flex flex-col w-full max-w-xl gap-2">
+        <h2 className="text-zinc-300 text-xl">recents</h2>
+        <ul className="space-y-2">
+          <li className="min-w-0">
+            <Divider variant="tapered" />
+            <div className="flex items-center">
+              <span className="min-w-0 truncate text-zinc-400">
+                shorten a url to get started!
+              </span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    );
   }
 
   return (

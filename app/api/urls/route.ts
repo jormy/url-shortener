@@ -1,9 +1,17 @@
-import { NextResponse } from "next/server";
-import { desc } from "drizzle-orm";
+import { NextRequest, NextResponse, connection } from "next/server";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { urls } from "@/db/schema";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  await connection();
+
+  const ownerId = request.cookies.get("ownerId")?.value;
+
+  if (!ownerId) {
+    return NextResponse.json([]);
+  }
+
   try {
     const recentUrls = await db
       .select()

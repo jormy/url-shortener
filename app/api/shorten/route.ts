@@ -11,6 +11,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid URL" }, { status: 400 });
     }
 
+    const existingOwnerId = request.cookies.get("ownerId")?.value;
+    const ownerId = existingOwnerId || crypto.randomUUID();
     const shortCode = nanoid(8);
 
     const [created] = await db
@@ -18,8 +20,21 @@ export async function POST(request: NextRequest) {
       .values({
         originalUrl: url,
         shortCode,
+        ownerId,
       })
       .returning({ shortCode: urls.shortCode });
+
+    const response = NextResponse.json({ shortCode: created.shortCode });
+
+    if (!existingOwnerId) {
+      response.cookies.set("ownerId", ownerId, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 60 * 60 * 24 * 365,
+        path: "/",
+      });
+    }
 
     return NextResponse.json({ shortCode: created.shortCode });
   } catch (error) {

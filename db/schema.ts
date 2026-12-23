@@ -6,6 +6,7 @@ export const urls = pgTable("urls", {
     .$defaultFn(() => crypto.randomUUID()),
   originalUrl: text("original_url").notNull(),
   shortCode: text("short_code").notNull().unique(),
+  ownerId: text("owner_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   visits: integer("visits").default(0).notNull(),
 });
