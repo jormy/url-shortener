@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
     const recentUrls = await db
       .select()
       .from(urls)
+      .where(eq(urls.ownerId, ownerId))
       .orderBy(desc(urls.createdAt))
       .limit(10);
 

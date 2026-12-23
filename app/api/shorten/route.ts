@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ shortCode: created.shortCode });
+    return response;
   } catch (error) {
     console.error("Error shortening URL:", error);
     return NextResponse.json(

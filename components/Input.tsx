@@ -56,7 +56,7 @@ export default function Input({ handleUrlShortened }: InputProps) {
     e.preventDefault();
 
     try {
-      const response = fetch("/api/shorten", {
+      const response = await fetch("/api/shorten", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -64,7 +64,12 @@ export default function Input({ handleUrlShortened }: InputProps) {
         body: JSON.stringify({ url }),
       });
 
-      (await response).json();
+      if (!response.ok) {
+        console.error("Failed to shorten URL:", response.status);
+        return;
+      }
+
+      await response.json();
       setUrl("");
       handleUrlShortened();
     } catch (error) {

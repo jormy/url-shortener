@@ -23,9 +23,13 @@ export default function UrlList() {
   const fetchUrls = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/urls");
+      const response = await fetch("/api/urls", { cache: "no-store" });
+      if (!response.ok) {
+        console.error("Failed to fetch URLs:", response.status);
+        return;
+      }
       const data = await response.json();
-      setUrls(data);
+      setUrls(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Error fetching URLs:", error);
     } finally {

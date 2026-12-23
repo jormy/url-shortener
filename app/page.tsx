@@ -12,6 +12,7 @@ export default function Home() {
 
   const handleUrlShortened = () => {
     setRefreshKey((prevKey) => prevKey + 1);
+    setIsOpen(true);
   };
 
   return (
