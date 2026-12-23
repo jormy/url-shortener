@@ -144,9 +144,12 @@ export default function UrlList() {
                 href={url.originalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-w-0 truncate text-zinc-400 hover:text-zinc-100"
+                className="group min-w-0 truncate text-zinc-400 hover:text-zinc-100"
               >
-                {url.originalUrl}
+                <span className="group-hover:hidden">{url.originalUrl}</span>
+                <span className="hidden group-hover:inline">
+                  {shortenedUrl(url.slug)}
+                </span>
               </a>
               <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
                 <button

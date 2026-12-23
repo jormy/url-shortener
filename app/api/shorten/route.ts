@@ -1,41 +1,120 @@
 import { NextRequest, NextResponse } from "next/server";
-import { nanoid } from "nanoid";
 import { db } from "@/lib/db";
 import { urls } from "@/db/schema";
+import {
+  type SlugMode,
+  generateRandomSlug,
+  generateWordSlug,
+  isValidHttpUrl,
+  validateCustomSlug,
+} from "@/lib/slugs";
+
+const MAX_RETRIES = 5;
+
+function isUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const err = error as { code?: unknown; cause?: { code?: unknown } };
+  return err.code === "23505" || err.cause?.code === "23505";
+}
 
 export async function POST(request: NextRequest) {
   try {
-    const { url } = await request.json();
+    const body = await request.json();
+    const rawUrl = body?.url;
+    const mode: SlugMode =
+      body?.mode === "words" || body?.mode === "custom" ? body.mode : "random";
+    const requestedSlug =
+      typeof body?.customSlug === "string" ? body.customSlug : "";
 
-    if (!url || typeof url !== "string") {
-      return NextResponse.json({ error: "Invalid URL" }, { status: 400 });
+    if (typeof rawUrl !== "string" || !isValidHttpUrl(rawUrl)) {
+      return NextResponse.json(
+        { error: "please enter a valid http(s) url" },
+        { status: 400 },
+      );
     }
 
+    const cleanUrl = rawUrl.trim();
     const existingOwnerId = request.cookies.get("ownerId")?.value;
     const ownerId = existingOwnerId || crypto.randomUUID();
-    const slug = nanoid(8);
 
-    const [created] = await db
-      .insert(urls)
-      .values({
-        originalUrl: url,
-        slug,
-        ownerId,
-      })
-      .returning({ slug: urls.slug });
+    let created: { slug: string } | undefined;
+
+    if (mode === "custom") {
+      const validation = validateCustomSlug(requestedSlug);
+      if (!validation.ok) {
+        return NextResponse.json({ error: validation.error }, { status: 400 });
+      }
+
+      try {
+        [created] = await db
+          .insert(urls)
+          .values({
+            originalUrl: cleanUrl,
+            slug: validation.slug,
+            ownerId,
+          })
+          .returning({ slug: urls.slug });
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          return NextResponse.json(
+            { error: "slug is already taken" },
+            { status: 409 },
+          );
+        }
+        throw error;
+      }
+    } else {
+      for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+        let candidate: string;
+        if (mode === "words") {
+          const preview =
+            attempt === 0 ? validateCustomSlug(requestedSlug) : null;
+          candidate = preview?.ok ? preview.slug : generateWordSlug();
+        } else {
+          candidate = generateRandomSlug();
+        }
+
+        try {
+          [created] = await db
+            .insert(urls)
+            .values({
+              originalUrl: cleanUrl,
+              slug: candidate,
+              ownerId,
+            })
+            .returning({ slug: urls.slug });
+          break;
+        } catch (error) {
+          if (isUniqueViolation(error) && attempt < MAX_RETRIES - 1) {
+            continue;
+          }
+          throw error;
+        }
+      }
+    }
+
+    if (!created) {
+      return NextResponse.json(
+        { error: "could not generate a unique slug, please try again" },
+        { status: 500 },
+      );
+    }
 
     const response = NextResponse.json({ slug: created.slug });
 
     if (!existingOwnerId) {
+      const isHttps =
+        request.headers.get("x-forwarded-proto") === "https" ||
+        request.url.startsWith("https://");
+
       response.cookies.set("ownerId", ownerId, {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: isHttps,
         maxAge: 60 * 60 * 24 * 365,
         path: "/",
       });
     }
-
     return response;
   } catch (error) {
     console.error("Error shortening URL:", error);
