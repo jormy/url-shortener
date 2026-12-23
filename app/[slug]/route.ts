@@ -5,14 +5,14 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
   _request: NextRequest,
-  context: { params: Promise<{ shortCode: string }> },
+  context: { params: Promise<{ slug: string }> },
 ) {
-  const { shortCode } = await context.params;
+  const { slug } = await context.params;
 
   const [updated] = await db
     .update(urls)
     .set({ visits: sql`${urls.visits} + 1` })
-    .where(eq(urls.shortCode, shortCode))
+    .where(eq(urls.slug, slug))
     .returning({ originalUrl: urls.originalUrl });
 
   if (!updated) {

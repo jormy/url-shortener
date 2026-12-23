@@ -13,18 +13,18 @@ export async function POST(request: NextRequest) {
 
     const existingOwnerId = request.cookies.get("ownerId")?.value;
     const ownerId = existingOwnerId || crypto.randomUUID();
-    const shortCode = nanoid(8);
+    const slug = nanoid(8);
 
     const [created] = await db
       .insert(urls)
       .values({
         originalUrl: url,
-        shortCode,
+        slug,
         ownerId,
       })
-      .returning({ shortCode: urls.shortCode });
+      .returning({ slug: urls.slug });
 
-    const response = NextResponse.json({ shortCode: created.shortCode });
+    const response = NextResponse.json({ slug: created.slug });
 
     if (!existingOwnerId) {
       response.cookies.set("ownerId", ownerId, {

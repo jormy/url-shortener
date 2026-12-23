@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from "react";
 type Url = {
   id: string;
   originalUrl: string;
-  shortCode: string;
+  slug: string;
   visits: number;
 };
 
@@ -18,8 +18,8 @@ export default function UrlList() {
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const shortenedUrl = (shortCode: string) =>
-    `${process.env.NEXT_PUBLIC_BASE_URL}/${shortCode}`;
+  const shortenedUrl = (slug: string) =>
+    `${process.env.NEXT_PUBLIC_BASE_URL}/${slug}`;
 
   const fetchUrls = async () => {
     setIsLoading(true);
@@ -46,9 +46,9 @@ export default function UrlList() {
     };
   }, []);
 
-  const handleCopy = async (id: string, shortCode: string) => {
+  const handleCopy = async (id: string, slug: string) => {
     try {
-      await navigator.clipboard.writeText(shortenedUrl(shortCode));
+      await navigator.clipboard.writeText(shortenedUrl(slug));
       setCopiedId(id);
 
       if (timeoutRef.current) {
@@ -150,7 +150,7 @@ export default function UrlList() {
               </a>
               <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
                 <button
-                  onClick={() => handleCopy(url.id, url.shortCode)}
+                  onClick={() => handleCopy(url.id, url.slug)}
                   className={`text-zinc-300 transition-colors ${
                     copiedId === url.id
                       ? "cursor-default"
