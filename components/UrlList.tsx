@@ -2,12 +2,14 @@
 
 import Divider from "@/components/Divider";
 import { useState, useEffect, useRef } from "react";
+import { formatExpiry, isExpired } from "@/lib/expiry";
 
 type Url = {
   id: string;
   originalUrl: string;
   slug: string;
   visits: number;
+  expiresAt: string | null;
 };
 
 export default function UrlList() {
@@ -132,52 +134,74 @@ export default function UrlList() {
     );
   }
 
+  function LineDivider() {
+    return <span className="text-zinc-600">|</span>;
+  }
+
   return (
     <div className="flex flex-col w-full max-w-xl gap-2">
       <h2 className="text-zinc-300 text-xl">recents</h2>
       <ul className="space-y-2">
-        {urls.map((url) => (
-          <li key={url.id} className="min-w-0">
-            <Divider variant="tapered" />
-            <div className="flex items-center justify-between gap-3">
-              <a
-                href={url.originalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group min-w-0 truncate text-zinc-400 hover:text-zinc-100"
-              >
-                <span className="group-hover:hidden">{url.originalUrl}</span>
-                <span className="hidden group-hover:inline">
-                  {shortenedUrl(url.slug)}
-                </span>
-              </a>
-              <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
-                <button
-                  onClick={() => handleCopy(url.id, url.slug)}
-                  className={`text-zinc-300 transition-colors ${
-                    copiedId === url.id
-                      ? "cursor-default"
-                      : "cursor-pointer underline hover:text-zinc-100"
-                  }`}
+        {urls.map((url) => {
+          const expired = isExpired(url.expiresAt);
+          const expiryLabel = formatExpiry(url.expiresAt);
+          return (
+            <li key={url.id} className="min-w-0">
+              <Divider variant="tapered" />
+              <div className="flex items-center justify-between gap-3">
+                <a
+                  href={url.originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group min-w-0 truncate ${expired ? "text-zinc-600 line-through" : "text-zinc-300 hover:text-zinc-100"}`}
                 >
-                  {copiedId === url.id ? "copied!" : "copy"}
-                </button>
-                <span className="text-zinc-600">|</span>
-                <span className="text-zinc-400">{url.visits} visits</span>
-                <span className="text-zinc-600">|</span>
-                <button
-                  onClick={() => handleDelete(url.id)}
-                  disabled={deletingId === url.id}
-                  className={`text-red-400 hover:text-red-300 ${
-                    deletingId === url.id ? "cursor-default" : "cursor-pointer"
-                  }`}
-                >
-                  {deletingId === url.id ? "deleting..." : "delete"}
-                </button>
+                  <span className="group-hover:hidden">{url.originalUrl}</span>
+                  <span className="hidden group-hover:inline">
+                    {shortenedUrl(url.slug)}
+                  </span>
+                </a>
+                <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+                  <button
+                    onClick={() => handleCopy(url.id, url.slug)}
+                    className={`text-zinc-300 transition-colors ${
+                      copiedId === url.id
+                        ? "cursor-default"
+                        : "cursor-pointer underline hover:text-zinc-100"
+                    }`}
+                  >
+                    {copiedId === url.id ? "copied!" : "copy"}
+                  </button>
+                  <LineDivider />
+                  <span className="text-zinc-300">
+                    {expiryLabel && (
+                      <span
+                        className={
+                          expired ? "text-red-400/80" : "text-zinc-400"
+                        }
+                      >
+                        {expiryLabel}
+                      </span>
+                    )}
+                  </span>
+                  <LineDivider />
+                  <span className="text-zinc-400">{url.visits} visits</span>
+                  <LineDivider />
+                  <button
+                    onClick={() => handleDelete(url.id)}
+                    disabled={deletingId === url.id}
+                    className={`text-red-400 hover:text-red-300 ${
+                      deletingId === url.id
+                        ? "cursor-default"
+                        : "cursor-pointer"
+                    }`}
+                  >
+                    {deletingId === url.id ? "deleting..." : "delete"}
+                  </button>
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

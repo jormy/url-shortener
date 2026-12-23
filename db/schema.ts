@@ -8,6 +8,7 @@ export const urls = pgTable("urls", {
   slug: text("slug").notNull().unique(),
   ownerId: text("owner_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at"),
   visits: integer("visits").default(0).notNull(),
 });
 

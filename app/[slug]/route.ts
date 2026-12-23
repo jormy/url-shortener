@@ -16,8 +16,16 @@ export async function GET(
     .returning({ originalUrl: urls.originalUrl });
 
   if (!updated) {
+    const [existing] = await db
+      .select({ expiresAt: urls.expiresAt })
+      .from(urls)
+      .where(eq(urls.slug, slug))
+      .limit(1);
+
+    if (existing?.expiresAt) {
+      return NextResponse.json({ error: "URL has expired" }, { status: 410 });
+    }
     return NextResponse.json({ error: "URL not found" }, { status: 404 });
   }
-
   return NextResponse.redirect(updated.originalUrl, 302);
 }

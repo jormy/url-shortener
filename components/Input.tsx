@@ -10,6 +10,7 @@ import {
   SlugMode,
   validateCustomSlug,
 } from "@/lib/slugs";
+import { EXPIRY_OPTIONS, type ExpiryOption } from "@/lib/expiry";
 
 interface InputProps {
   handleUrlShortened: () => void;
@@ -26,6 +27,7 @@ const DISPLAY_HOST =
 export default function Input({ handleUrlShortened }: InputProps) {
   const [url, setUrl] = useState<string>("");
   const [mode, setMode] = useState<SlugMode>("random");
+  const [expiry, setExpiry] = useState<ExpiryOption>("never");
   const [wordSlug, setWordSlug] = useState<string>("");
   const [customSlug, setCustomSlug] = useState<string>("");
   const [serverError, setServerError] = useState<string | null>(null);
@@ -123,6 +125,7 @@ export default function Input({ handleUrlShortened }: InputProps) {
               : mode === "words"
                 ? wordSlug
                 : undefined,
+          expiresIn: expiry,
         }),
       });
 
@@ -138,6 +141,7 @@ export default function Input({ handleUrlShortened }: InputProps) {
       setServerError(null);
       setWordSlug("");
       setMode("random");
+      setExpiry("never");
       handleUrlShortened();
     } catch (error) {
       console.error("Error shortening URL:", error);
@@ -252,6 +256,26 @@ export default function Input({ handleUrlShortened }: InputProps) {
               />
             </label>
           )}
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-zinc-500 pt-2 text-sm text-zinc-400">
+            <span className="text-zinc-500">expires:</span>
+            {EXPIRY_OPTIONS.map((option, i) => (
+              <span key={option.value} className="flex items-center gap-2">
+                {i > 0 && <span>/</span>}
+                <button
+                  type="button"
+                  onClick={() => setExpiry(option.value)}
+                  className={`cursor-pointer transition-colors ${
+                    expiry === option.value
+                      ? "text-zinc-100 underline"
+                      : "text-zinc-500 hover:text-zinc-300"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              </span>
+            ))}
+          </div>
 
           {activeError && <p className="text-red-400">{activeError}</p>}
         </div>

@@ -8,6 +8,11 @@ import {
   isValidHttpUrl,
   validateCustomSlug,
 } from "@/lib/slugs";
+import {
+  type ExpiryOption,
+  computeExpiresAt,
+  isExpiryOption,
+} from "@/lib/expiry";
 
 const MAX_RETRIES = 5;
 
@@ -25,6 +30,16 @@ export async function POST(request: NextRequest) {
       body?.mode === "words" || body?.mode === "custom" ? body.mode : "random";
     const requestedSlug =
       typeof body?.customSlug === "string" ? body.customSlug : "";
+
+    const rawExpiresIn = body?.expiresIn ?? "never";
+    if (!isExpiryOption(rawExpiresIn)) {
+      return NextResponse.json(
+        { error: "invalid expiry option" },
+        { status: 400 },
+      );
+    }
+    const expiresIn: ExpiryOption = rawExpiresIn;
+    const expiresAt = computeExpiresAt(expiresIn);
 
     if (typeof rawUrl !== "string" || !isValidHttpUrl(rawUrl)) {
       return NextResponse.json(
@@ -52,6 +67,7 @@ export async function POST(request: NextRequest) {
             originalUrl: cleanUrl,
             slug: validation.slug,
             ownerId,
+            expiresAt,
           })
           .returning({ slug: urls.slug });
       } catch (error) {
@@ -81,6 +97,7 @@ export async function POST(request: NextRequest) {
               originalUrl: cleanUrl,
               slug: candidate,
               ownerId,
+              expiresAt,
             })
             .returning({ slug: urls.slug });
           break;
