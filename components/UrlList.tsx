@@ -1,7 +1,7 @@
 "use client";
 
 import Divider from "@/components/Divider";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 type Url = {
   id: string;
@@ -12,9 +12,11 @@ type Url = {
 
 export default function UrlList() {
   const [urls, setUrls] = useState<Url[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const shortenedUrl = (shortCode: string) =>
-    `https://go.jorm.lol/${shortCode}`;
+    `${process.env.NEXT_PUBLIC_BASE_URL}/${shortCode}`;
 
   const fetchUrls = async () => {
     try {
@@ -28,7 +30,28 @@ export default function UrlList() {
 
   useEffect(() => {
     fetchUrls();
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
   }, []);
+
+  const handleCopy = async (id: string, shortCode: string) => {
+    try {
+      await navigator.clipboard.writeText(shortenedUrl(shortCode));
+      setCopiedId(id);
+
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      timeoutRef.current = setTimeout(() => {
+        setCopiedId(null);
+      }, 2000);
+    } catch (error) {
+      console.error("Failed to copy URL:", error);
+    }
+  };
 
   return (
     <div className="flex flex-col w-full max-w-xl gap-2">
@@ -48,12 +71,14 @@ export default function UrlList() {
               </a>
               <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
                 <button
-                  onClick={() =>
-                    navigator.clipboard.writeText(shortenedUrl(url.shortCode))
-                  }
-                  className="text-zinc-300 hover:text-zinc-100 transition-colors cursor-pointer underline"
+                  onClick={() => handleCopy(url.id, url.shortCode)}
+                  className={`text-zinc-300 transition-colors ${
+                    copiedId === url.id
+                      ? "cursor-default"
+                      : "cursor-pointer underline hover:text-zinc-100"
+                  }`}
                 >
-                  copy
+                  {copiedId === url.id ? "copied!" : "copy"}
                 </button>
                 <span className="text-zinc-600">|</span>
                 <span className="text-zinc-400">{url.visits} visits</span>
