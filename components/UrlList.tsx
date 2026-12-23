@@ -171,9 +171,9 @@ export default function UrlList() {
                   >
                     {copiedId === url.id ? "copied!" : "copy"}
                   </button>
-                  <LineDivider />
-                  <span className="text-zinc-300">
-                    {expiryLabel && (
+                  {expiryLabel && (
+                    <>
+                      <LineDivider />
                       <span
                         className={
                           expired ? "text-red-400/80" : "text-zinc-400"
@@ -181,8 +181,8 @@ export default function UrlList() {
                       >
                         {expiryLabel}
                       </span>
-                    )}
-                  </span>
+                    </>
+                  )}
                   <LineDivider />
                   <span className="text-zinc-400">{url.visits} visits</span>
                   <LineDivider />
