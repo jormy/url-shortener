@@ -148,7 +148,7 @@ export default function UrlList() {
           return (
             <li key={url.id} className="min-w-0">
               <Divider variant="tapered" />
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-3">
                 <a
                   href={url.originalUrl}
                   target="_blank"
@@ -160,7 +160,7 @@ export default function UrlList() {
                     {shortenedUrl(url.slug)}
                   </span>
                 </a>
-                <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+                <div className="flex shrink-0 items-center gap-3 whitespace-nowrap justify-end">
                   <button
                     onClick={() => handleCopy(url.id, url.slug)}
                     className={`text-zinc-300 transition-colors ${
