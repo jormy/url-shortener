@@ -13,18 +13,23 @@ type Url = {
 export default function UrlList() {
   const [urls, setUrls] = useState<Url[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const shortenedUrl = (shortCode: string) =>
     `${process.env.NEXT_PUBLIC_BASE_URL}/${shortCode}`;
 
   const fetchUrls = async () => {
+    setIsLoading(true);
     try {
       const response = await fetch("/api/urls");
       const data = await response.json();
       setUrls(data);
     } catch (error) {
       console.error("Error fetching URLs:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -52,6 +57,39 @@ export default function UrlList() {
       console.error("Failed to copy URL:", error);
     }
   };
+
+  const SKELETON_ROWS = ["░░░░░░░░░░░░░░░░", "░░░░░░░░", "░░░░░░░░░░░░"];
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col w-full max-w-xl gap-2">
+        <h2 className="text-zinc-300 text-xl">recents</h2>
+        <ul className="space-y-2 animate-pulse">
+          {SKELETON_ROWS.map((placeholder, i) => (
+            <li key={i} className="min-w-0">
+              <Divider variant="tapered" />
+              <div className="flex items-center justify-between gap-3">
+                <span className="min-w-0 truncate text-zinc-400">
+                  {placeholder}
+                </span>
+                <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+                  <span className="text-zinc-300 transition-colors underline">
+                    copy
+                  </span>
+                  <span className="text-zinc-600">|</span>
+                  <span className="text-zinc-400">░░ visits</span>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  if (urls.length === 0) {
+    return <div className="text-zinc-400">shorten a url to get started!</div>;
+  }
 
   return (
     <div className="flex flex-col w-full max-w-xl gap-2">
