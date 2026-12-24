@@ -10,6 +10,7 @@ type Url = {
   slug: string;
   visits: number;
   expiresAt: string | null;
+  isProtected: boolean;
 };
 
 export default function UrlList() {
@@ -159,6 +160,9 @@ export default function UrlList() {
                   <span className="hidden group-hover:inline">
                     {shortenedUrl(url.slug)}
                   </span>
+                  {url.isProtected && (
+                    <span className="ml-2 text-zinc-400">(&#x1F512;)</span>
+                  )}
                 </a>
                 <div className="flex shrink-0 items-center gap-3 whitespace-nowrap justify-end">
                   <button

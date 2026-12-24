@@ -28,6 +28,9 @@ export default function Input({ handleUrlShortened }: InputProps) {
   const [url, setUrl] = useState<string>("");
   const [mode, setMode] = useState<SlugMode>("random");
   const [expiry, setExpiry] = useState<ExpiryOption>("never");
+  const [usePassword, setUsePassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [wordSlug, setWordSlug] = useState<string>("");
   const [customSlug, setCustomSlug] = useState<string>("");
   const [serverError, setServerError] = useState<string | null>(null);
@@ -108,6 +111,21 @@ export default function Input({ handleUrlShortened }: InputProps) {
       }
     }
 
+    if (usePassword) {
+      if (password.trim().length === 0) {
+        setServerError("please enter a password");
+        return;
+      }
+      if (password.length < 4) {
+        setServerError("password must be at least 4 characters long");
+        return;
+      }
+      if (password.length > 128) {
+        setServerError("password must be 128 characters or less");
+        return;
+      }
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -126,6 +144,7 @@ export default function Input({ handleUrlShortened }: InputProps) {
                 ? wordSlug
                 : undefined,
           expiresIn: expiry,
+          password: usePassword ? password : undefined,
         }),
       });
 
@@ -142,6 +161,9 @@ export default function Input({ handleUrlShortened }: InputProps) {
       setWordSlug("");
       setMode("random");
       setExpiry("never");
+      setUsePassword(false);
+      setPassword("");
+      setShowPassword(false);
       handleUrlShortened();
     } catch (error) {
       console.error("Error shortening URL:", error);
@@ -278,6 +300,54 @@ export default function Input({ handleUrlShortened }: InputProps) {
           </div>
 
           {activeError && <p className="text-red-400">{activeError}</p>}
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-zinc-500 pt-2 text-sm text-zinc-400">
+            <span className="text-zinc-500">password:</span>
+            {([false, true] as const).map((enabled, i) => (
+              <span key={String(enabled)} className="flex items-center gap-2">
+                {i > 0 && <span className="text-zinc-700">/</span>}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUsePassword(enabled);
+                    if (!enabled) {
+                      setPassword("");
+                      setShowPassword(false);
+                    }
+                    if (serverError) setServerError(null);
+                  }}
+                  className={`cursor-pointer transition-colors ${usePassword === enabled ? "text-zinc-100 underline" : "text-zinc-500 hover:text-zinc-300"}`}
+                >
+                  {enabled ? "on" : "off"}
+                </button>
+              </span>
+            ))}
+          </div>
+
+          {usePassword && (
+            <div>
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (serverError) setServerError(null);
+                }}
+                placeholder="enter password"
+                aria-label="password input"
+                autoComplete="new-password"
+                maxLength={128}
+                className="min-w-0 flex-1 bg-transparent text-zinc-100 placeholder:text-zinc-600 outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="shrink-0 cursor-pointer text-xs text-zinc-500 transition-colors hover:text-zinc-300"
+              >
+                {showPassword ? "hide" : "show"}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </form>

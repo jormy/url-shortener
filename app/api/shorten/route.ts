@@ -13,6 +13,11 @@ import {
   computeExpiresAt,
   isExpiryOption,
 } from "@/lib/expiry";
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  hashPassword,
+} from "@/lib/password";
 
 const MAX_RETRIES = 5;
 
@@ -41,6 +46,40 @@ export async function POST(request: NextRequest) {
     const expiresIn: ExpiryOption = rawExpiresIn;
     const expiresAt = computeExpiresAt(expiresIn);
 
+    let passwordHash: string | null = null;
+    if (
+      body?.password !== undefined &&
+      body?.password !== null &&
+      body?.password !== ""
+    ) {
+      if (
+        typeof body.password !== "string" ||
+        body.password.trim().length === 0
+      ) {
+        return NextResponse.json(
+          { error: "password cannot be empty" },
+          { status: 400 },
+        );
+      }
+      if (body.password.length < PASSWORD_MIN_LENGTH) {
+        return NextResponse.json(
+          {
+            error: `password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+          },
+          { status: 400 },
+        );
+      }
+      if (body.password.length > PASSWORD_MAX_LENGTH) {
+        return NextResponse.json(
+          {
+            error: `password must be at ${PASSWORD_MAX_LENGTH} characters or fewer`,
+          },
+          { status: 400 },
+        );
+      }
+      passwordHash = await hashPassword(body.password);
+    }
+
     if (typeof rawUrl !== "string" || !isValidHttpUrl(rawUrl)) {
       return NextResponse.json(
         { error: "please enter a valid http(s) url" },
@@ -68,6 +107,7 @@ export async function POST(request: NextRequest) {
             slug: validation.slug,
             ownerId,
             expiresAt,
+            passwordHash,
           })
           .returning({ slug: urls.slug });
       } catch (error) {
@@ -98,6 +138,7 @@ export async function POST(request: NextRequest) {
               slug: candidate,
               ownerId,
               expiresAt,
+              passwordHash,
             })
             .returning({ slug: urls.slug });
           break;

@@ -9,7 +9,14 @@ export const urls = pgTable("urls", {
   ownerId: text("owner_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   expiresAt: timestamp("expires_at"),
+  passwordHash: text("password_hash"),
   visits: integer("visits").default(0).notNull(),
+});
+
+export const unlockAttempts = pgTable("unlock_attempts", {
+  key: text("key").primaryKey(),
+  attempts: integer("attempts").notNull().default(1),
+  resetAt: timestamp("reset_at").notNull(),
 });
 
 export type Url = typeof urls.$inferSelect;
