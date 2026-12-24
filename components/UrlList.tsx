@@ -96,11 +96,11 @@ export default function UrlList() {
           {SKELETON_ROWS.map((placeholder, i) => (
             <li key={i} className="min-w-0">
               <Divider variant="tapered" />
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col justify-between gap-3">
                 <span className="min-w-0 truncate text-zinc-400">
                   {placeholder}
                 </span>
-                <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+                <div className="flex shrink-0 items-center gap-3 whitespace-nowrap justify-end">
                   <span className="text-zinc-300 transition-colors underline">
                     copy
                   </span>
