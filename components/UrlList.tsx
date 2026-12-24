@@ -149,12 +149,12 @@ export default function UrlList() {
           return (
             <li key={url.id} className="min-w-0">
               <Divider variant="tapered" />
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-3 group">
                 <a
                   href={url.originalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group min-w-0 truncate ${expired ? "text-zinc-600 line-through" : "text-zinc-300 hover:text-zinc-100"}`}
+                  className={`min-w-0 truncate ${expired ? "text-zinc-600 line-through" : "text-zinc-300 hover:text-zinc-100"}`}
                 >
                   <span className="group-hover:hidden">{url.originalUrl}</span>
                   <span className="hidden group-hover:inline">

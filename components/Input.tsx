@@ -11,6 +11,7 @@ import {
   validateCustomSlug,
 } from "@/lib/slugs";
 import { EXPIRY_OPTIONS, type ExpiryOption } from "@/lib/expiry";
+import { ScrambleText } from "@/components/ScrambleText";
 
 interface InputProps {
   handleUrlShortened: () => void;
@@ -20,9 +21,10 @@ const DEFAULT_COLS = 55;
 const MIN_COLS = 12;
 const MAX_COLS = 320;
 const buttonFrame = panel(undefined, { style: "double", cols: 6, rows: 4 });
-const DISPLAY_HOST =
-  process.env.NEXT_PUBLIC_BASE_URL ??
-  "go.jorm.lol".replace(/^https?:\/\//, "").replace(/\/$/, "");
+const BASE_URL = (
+  process.env.NEXT_PUBLIC_BASE_URL ?? "https://go.jorm.lol"
+).replace(/\/$/, "");
+const DISPLAY_HOST = BASE_URL.replace(/^https?:\/\//, "");
 
 export default function Input({ handleUrlShortened }: InputProps) {
   const [url, setUrl] = useState<string>("");
@@ -35,6 +37,18 @@ export default function Input({ handleUrlShortened }: InputProps) {
   const [customSlug, setCustomSlug] = useState<string>("");
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [created, setCreated] = useState<{
+    slug: string;
+    originalUrl: string;
+  } | null>(null);
+  const [copiedCreated, setCopiedCreated] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    };
+  });
 
   const [cols, setCols] = useState(DEFAULT_COLS);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -155,6 +169,15 @@ export default function Input({ handleUrlShortened }: InputProps) {
         return;
       }
 
+      const submittedUrl = url.trim();
+
+      setCreated(
+        typeof data?.slug === "string"
+          ? { slug: data.slug, originalUrl: submittedUrl }
+          : null,
+      );
+      setCopiedCreated(false);
+
       setUrl("");
       setCustomSlug("");
       setServerError(null);
@@ -170,6 +193,18 @@ export default function Input({ handleUrlShortened }: InputProps) {
       setServerError("something went wrong, please try again");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleCopyCreated = async () => {
+    if (!created) return;
+    try {
+      await navigator.clipboard.writeText(`${BASE_URL}/${created.slug}`);
+      setCopiedCreated(true);
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = setTimeout(() => setCopiedCreated(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy URL:", error);
     }
   };
 
@@ -197,6 +232,7 @@ export default function Input({ handleUrlShortened }: InputProps) {
               onChange={(e) => {
                 setUrl(e.target.value);
                 if (serverError) setServerError(null);
+                if (created) setCreated(null);
               }}
               type="url"
               placeholder="paste a url to shorten..."
@@ -217,6 +253,51 @@ export default function Input({ handleUrlShortened }: InputProps) {
           </span>
         </button>
       </div>
+
+      {created && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm"
+        >
+          <a
+            href={`${BASE_URL}/${created.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-400 hover:text-blue-300 underline min-w-0 truncate"
+          >
+            <ScrambleText
+              text={`${BASE_URL}/${created.slug}`}
+              key={created.slug}
+              from={created.originalUrl}
+              delay={0.5}
+            />
+          </a>
+          <div className=" flex shrink-0 items-center gap-3 whitespace-nowrap">
+            <button
+              type="button"
+              onClick={handleCopyCreated}
+              className={`transition-colors ${
+                copiedCreated
+                  ? "cursor-default text-zinc-300"
+                  : "cursor-pointer text-zinc-300 underline hover:text-white"
+              }`}
+            >
+              {copiedCreated ? "copied!" : "copy"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCreated(null);
+                setCopiedCreated(false);
+              }}
+              aria-label="Dismiss created link"
+              className="cursor-pointer text-zinc-300 border px-1 border-zinc-500 hover:text-white"
+            >
+              x
+            </button>
+          </div>
+        </div>
+      )}
 
       {hasValidUrl && (
         <div className="flex flex-col gap-2 px-1 text-sm text-zinc-400">
