@@ -96,7 +96,9 @@ export default function Input({ handleUrlShortened }: InputProps) {
 
   const activeError =
     serverError ??
-    (customValidation && !customValidation.ok ? customValidation.error : null);
+    (hasValidUrl && customValidation && !customValidation.ok
+      ? customValidation.error
+      : null);
 
   const handleModeChange = (nextMode: SlugMode) => {
     setMode(nextMode);
@@ -112,8 +114,18 @@ export default function Input({ handleUrlShortened }: InputProps) {
 
     setServerError(null);
 
-    if (!hasValidUrl) {
+    if (!url.trim()) {
       setServerError("please enter a valid http(s) url");
+      return;
+    }
+
+    if (!hasValidUrl) {
+      const hasScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(url.trim());
+      setServerError(
+        !hasScheme && isValidHttpUrl(`https://${url.trim()}`)
+          ? "include http(s):// in your url"
+          : "please enter a valid http(s) url",
+      );
       return;
     }
 
@@ -211,6 +223,7 @@ export default function Input({ handleUrlShortened }: InputProps) {
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="flex w-full max-w-xl flex-col gap-3 font-mono text-base leading-none"
     >
       <div className="relative flex w-full items-center gap-2">
@@ -380,8 +393,6 @@ export default function Input({ handleUrlShortened }: InputProps) {
             ))}
           </div>
 
-          {activeError && <p className="text-red-400">{activeError}</p>}
-
           <div className="flex flex-wrap items-center gap-2 border-t border-zinc-500 pt-2 text-sm text-zinc-400">
             <span className="text-zinc-500">password:</span>
             {([false, true] as const).map((enabled, i) => (
@@ -431,6 +442,8 @@ export default function Input({ handleUrlShortened }: InputProps) {
           )}
         </div>
       )}
+
+      {activeError && <p className="text-red-400">{activeError}</p>}
     </form>
   );
 }
