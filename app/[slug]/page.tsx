@@ -6,14 +6,19 @@ import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
 import PasswordGate from "@/components/PasswordGate";
 import Background from "@/components/Background";
 import { isExpired } from "@/lib/expiry";
+import { mergeQueryParams } from "@/lib/slugs";
 
 export const instant = false;
 
 interface RedirectPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function RedirectPage({ params }: RedirectPageProps) {
+export default async function RedirectPage({
+  params,
+  searchParams,
+}: RedirectPageProps) {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
 
@@ -79,5 +84,5 @@ export default async function RedirectPage({ params }: RedirectPageProps) {
 
     notFound();
   }
-  redirect(updated.originalUrl);
+  redirect(mergeQueryParams(updated.originalUrl, await searchParams));
 }

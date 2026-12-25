@@ -345,3 +345,35 @@ export function generateWordSlug(): string {
   const candidate = `${SHORT_WORDS[firstIndex]}-${SHORT_WORDS[secondIndex]}`;
   return RESERVED_SLUGS.has(candidate) ? generateWordSlug() : candidate;
 }
+
+export function mergeQueryParams(
+  targetUrl: string,
+  incoming: URLSearchParams | Record<string, string | string[] | undefined>,
+): string {
+  const pairs: [string, string][] =
+    incoming instanceof URLSearchParams
+      ? Array.from(incoming.entries())
+      : Object.entries(incoming).flatMap(([key, value]) => {
+          if (value === undefined) return [];
+          return Array.isArray(value)
+            ? value.map((item): [string, string] => [key, item])
+            : [[key, value]];
+        });
+
+  if (pairs.length === 0) return targetUrl;
+
+  try {
+    const parsed = new URL(targetUrl);
+    const existingKeys = new Set(parsed.searchParams.keys());
+
+    for (const [key, value] of pairs) {
+      if (!existingKeys.has(key)) {
+        parsed.searchParams.append(key, value);
+      }
+    }
+
+    return parsed.toString();
+  } catch {
+    return targetUrl;
+  }
+}

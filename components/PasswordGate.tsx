@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Ascii } from "./ascii/ascii";
 import { panel } from "@/components/ascii/kit";
+import { mergeQueryParams } from "@/lib/slugs";
 
 interface PasswordGateProps {
   slug: string;
@@ -42,7 +43,11 @@ export default function PasswordGate({ slug }: PasswordGateProps) {
         typeof data?.targetUrl === "string" &&
         /^https?:\/\//i.test(data.targetUrl)
       ) {
-        window.location.assign(data.targetUrl);
+        const nextUrl = mergeQueryParams(
+          data.targetUrl,
+          new URLSearchParams(window.location.search),
+        );
+        window.location.assign(nextUrl);
         return;
       }
 
