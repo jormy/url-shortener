@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center">
+  <img alt="url shortener website" src="public/images/hero.webp"/>
+</p>
 
-## Getting Started
+<h1 align="center">
+  <a href="https://watermark.jorm.lol">Image Watermarker</a>
+</h1>
 
-First, run the development server:
+<p align="center">
+  <img alt="" src="https://img.shields.io/badge/nextjs-000000.svg?style=for-the-badge&logo=nextjs&labelColor=000">
+  <img alt="" src="https://img.shields.io/github/languages/top/jormy/url-shortener?style=for-the-badge&labelColor=000">
+  <img alt="" src="https://img.shields.io/github/last-commit/jormy/url-shortener?style=for-the-badge&labelColor=000">
+</p>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+A fast, lightweight URL shortener for turning long links into clean short URLs under `go.jorm.lol`. Features custom slugs, expiry dates, password protection, and more.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Customisable slugs** - choose between generating a random slug, 2 random English words, or type in your own custom slug!
+- **Link expiry** - set an optional expiration for links
+- **Password protection** - lock sensitive links behind hashed passwords with built-in rate limiting!
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+<p align="center">
+  <img alt="Link creation options" src="public/images/options.webp" width="400"/>
+</p>
 
-## Learn More
+- **Query parameter preservation** - HTTP redirects keep your query strings and UTM parameters intact.
+- **Cookie-scoped recents list** - view and delete the links you created in the recents list. uses a cookie-based history so no login is needed.
+- **Visit counting** - track how many times each shortened link has been visited.
+- **Custom 404 page** - invalid links fall back to a custom 404 page with seasonal ASCII art backgrounds.
 
-To learn more about Next.js, take a look at the following resources:
+<p align="center">
+  <img alt="Link creation options" src="public/images/404.webp" width="400"/>
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+  <img alt="Link creation options" src="public/images/christmas-404.webp" width="400"/>
+</p>
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### How to use
 
-## Deploy on Vercel
+1. drop the long link you want to shorten into the input field.
+2. stick with a random slug, pick a short English word, or enter a custom one.
+3. add an expiry window or protect the link with a password if you want to
+4. generate your `go.jorm.lol` link and copy it in one click!
+5. revisit or delete links you created directly from your recents list.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tech Stack
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Framework - [Next.js](https://nextjs.org/) (App Router)
+- Styling - [TailwindCSS](https://tailwindcss.com/)
+- Database - [Neon](https://neon.tech/) Postgres + [Drizzle ORM](https://orm.drizzle.team/)
+- Deployment - [Vercel](https://vercel.com/)
+
+## Privacy
+
+no accounts or sign-ups are required. your recent link list is scoped to your browser via cookies, and link passwords are stored hashed.
