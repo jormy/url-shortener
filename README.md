@@ -12,7 +12,7 @@
   <img alt="" src="https://img.shields.io/github/last-commit/jormy/url-shortener?style=for-the-badge&labelColor=000">
 </p>
 
-A fast, lightweight URL shortener for turning long links into clean short URLs under `go.jorm.lol`. Features custom slugs, expiry dates, password protection, and more.
+A fast, lightweight, ascii themed URL shortener for turning long links into clean short URLs under `go.jorm.lol`. Features custom slugs, expiry dates, password protection, and more.
 
 ## Features
 
@@ -27,7 +27,7 @@ A fast, lightweight URL shortener for turning long links into clean short URLs u
 - **Query parameter preservation** - HTTP redirects keep your query strings and UTM parameters intact.
 - **Cookie-scoped recents list** - view and delete the links you created in the recents list. uses a cookie-based history so no login is needed.
 - **Visit counting** - track how many times each shortened link has been visited.
-- **Custom 404 page** - invalid links fall back to a custom 404 page with seasonal ASCII art backgrounds.
+- **ASCII theme** - site has a animated ascii background, and a 404 page with seasonal animated ASCII art backgrounds.
 
 <p align="center">
   <img alt="Link creation options" src="public/images/404.webp" width="400"/>
@@ -47,6 +47,7 @@ A fast, lightweight URL shortener for turning long links into clean short URLs u
 
 - Framework - [Next.js](https://nextjs.org/) (App Router)
 - Styling - [TailwindCSS](https://tailwindcss.com/)
+- ASCII Components - [ascii.rest](https://ascii.rest/)
 - Database - [Neon](https://neon.tech/) Postgres + [Drizzle ORM](https://orm.drizzle.team/)
 - Deployment - [Vercel](https://vercel.com/)
 
