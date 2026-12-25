@@ -1,4 +1,4 @@
-import { nanoid } from "nanoid";
+import { customAlphabet } from "nanoid";
 
 export type SlugMode = "random" | "words" | "custom";
 
@@ -330,8 +330,11 @@ export function validateCustomSlug(
   return { ok: true, slug };
 }
 
+const randomSlug = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789", 8);
+
 export function generateRandomSlug(): string {
-  return nanoid(8);
+  const candidate = randomSlug();
+  return RESERVED_SLUGS.has(candidate) ? generateRandomSlug() : candidate;
 }
 
 export function generateWordSlug(): string {

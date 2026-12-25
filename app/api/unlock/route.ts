@@ -23,7 +23,8 @@ function getClientIp(request: NextRequest): string {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const slug = typeof body?.slug === "string" ? body.slug.trim() : "";
+    const slug =
+      typeof body?.slug === "string" ? body.slug.trim().toLowerCase() : "";
     const password = typeof body?.password === "string" ? body.password : "";
 
     if (!slug || !password || password.length > PASSWORD_MAX_LENGTH) {

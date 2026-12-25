@@ -15,13 +15,14 @@ interface RedirectPageProps {
 
 export default async function RedirectPage({ params }: RedirectPageProps) {
   const { slug } = await params;
+  const normalizedSlug = slug.toLowerCase();
 
   const [updated] = await db
     .update(urls)
     .set({ visits: sql`${urls.visits} + 1` })
     .where(
       and(
-        eq(urls.slug, slug),
+        eq(urls.slug, normalizedSlug),
         isNull(urls.passwordHash),
         or(isNull(urls.expiresAt), gt(urls.expiresAt, sql`now()`)),
       ),
@@ -35,7 +36,7 @@ export default async function RedirectPage({ params }: RedirectPageProps) {
         isProtected: sql<boolean>`${urls.passwordHash} is not null`,
       })
       .from(urls)
-      .where(eq(urls.slug, slug))
+      .where(eq(urls.slug, normalizedSlug))
       .limit(1);
 
     if (!existing) {
