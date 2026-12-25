@@ -18,8 +18,10 @@ export default function UrlList() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deleteTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const shortenedUrl = (slug: string) =>
     `${process.env.NEXT_PUBLIC_BASE_URL}/${slug}`;
@@ -46,6 +48,7 @@ export default function UrlList() {
 
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (deleteTimeoutRef.current) clearTimeout(deleteTimeoutRef.current);
     };
   }, []);
 
@@ -67,7 +70,19 @@ export default function UrlList() {
   };
 
   const handleDelete = async (id: string) => {
+    if (confirmDeleteId !== id) {
+      setConfirmDeleteId(id);
+      if (deleteTimeoutRef.current) clearTimeout(deleteTimeoutRef.current);
+      deleteTimeoutRef.current = setTimeout(() => {
+        setConfirmDeleteId(null);
+      }, 3000);
+      return;
+    }
+
+    if (deleteTimeoutRef.current) clearTimeout(deleteTimeoutRef.current);
+    setConfirmDeleteId(null);
     setDeletingId(id);
+
     try {
       const response = await fetch(`/api/urls/${id}`, {
         method: "DELETE",
@@ -193,13 +208,22 @@ export default function UrlList() {
                   <button
                     onClick={() => handleDelete(url.id)}
                     disabled={deletingId === url.id}
+                    aria-label={
+                      confirmDeleteId === url.id
+                        ? `Confirm delete /${url.slug}`
+                        : `Delete /${url.slug}`
+                    }
                     className={`text-red-400 hover:text-red-300 ${
                       deletingId === url.id
                         ? "cursor-default"
                         : "cursor-pointer"
                     }`}
                   >
-                    {deletingId === url.id ? "deleting..." : "delete"}
+                    {deletingId === url.id
+                      ? "deleting..."
+                      : confirmDeleteId === url.id
+                        ? "sure?"
+                        : "delete"}
                   </button>
                 </div>
               </div>
