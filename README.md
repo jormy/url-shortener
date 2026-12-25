@@ -3,11 +3,11 @@
 </p>
 
 <h1 align="center">
-  <a href="https://watermark.jorm.lol">Image Watermarker</a>
+  <a href="https://go.jorm.lol">Image Watermarker</a>
 </h1>
 
 <p align="center">
-  <img alt="" src="https://img.shields.io/badge/nextjs-000000.svg?style=for-the-badge&logo=nextjs&labelColor=000">
+  <img alt="" src="https://img.shields.io/badge/Next.js-000000.svg?style=for-the-badge&logo=Next.js&labelColor=000">
   <img alt="" src="https://img.shields.io/github/languages/top/jormy/url-shortener?style=for-the-badge&labelColor=000">
   <img alt="" src="https://img.shields.io/github/last-commit/jormy/url-shortener?style=for-the-badge&labelColor=000">
 </p>
