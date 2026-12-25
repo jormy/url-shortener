@@ -18,6 +18,10 @@ import {
   PASSWORD_MIN_LENGTH,
   hashPassword,
 } from "@/lib/password";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+
+const SHORTEN_MAX_REQUESTS = 3;
+const SHORTEN_WINDOW_SECONDS = 60;
 
 const MAX_RETRIES = 5;
 
@@ -29,6 +33,32 @@ function isUniqueViolation(error: unknown): boolean {
 
 export async function POST(request: NextRequest) {
   try {
+    const limit = await checkRateLimit(
+      "rl:shorten",
+      getClientIp(request),
+      SHORTEN_MAX_REQUESTS,
+      SHORTEN_WINDOW_SECONDS,
+    );
+
+    if (!limit.allowed) {
+      const waitLabel =
+        limit.retryAfterSeconds >= 60
+          ? `${Math.ceil(limit.retryAfterSeconds / 60)}m`
+          : `${limit.retryAfterSeconds}s`;
+
+      return NextResponse.json(
+        {
+          error: `too many requests, please try again in ${waitLabel}`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Cache-Control": "no-store",
+            "Retry-After": String(limit.retryAfterSeconds),
+          },
+        },
+      );
+    }
     const body = await request.json();
     const rawUrl = body?.url;
     const mode: SlugMode =
